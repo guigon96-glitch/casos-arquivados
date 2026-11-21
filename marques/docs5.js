@@ -114,7 +114,7 @@ const SOLUTION=`
 
 <h3>Quem e por quê</h3>
 <p><b>Otávio Lacerda</b>, padrinho de batismo de Marina, sócio e diretor de engenharia da Toledo Engenharia, desviou <b>R$ 4,8 milhões</b> do restauro do Marquês por meio da <b>Lumen Serviços Ltda.</b>, empresa de fachada em nome do motorista da diretoria e da irmã dele, com procuração plena para ele. Os "serviços estruturais complementares" eram o reforço da laje da cobertura, que <b>nunca foi feito</b>. Para liberar a obra, Otávio usou o carimbo de Marina e falsificou a assinatura dela num laudo, depois de fazer sumir o relatório em que ela reprovava a laje.</p>
-<p>Em agosto de 2007 Marina descobriu tudo, procurou a jornalista Débora Sena e guardou as provas num pen drive, no cofre da suíte 704, com a senha "de sempre": o aniversário verdadeiro da avó Iolanda, <b>06/11</b>. Na sexta, 14, Otávio ligou para Marina perguntando sobre a jornalista: um contato do jornal, que ele conhecia, tinha comentado. A partir daí ele planejou.</p>
+<p>Em agosto de 2007 Marina descobriu tudo, procurou a jornalista Débora Sena e guardou as provas num pen drive, no cofre da suíte 704, com a senha "de sempre": o aniversário verdadeiro da avó Iolanda, <b>06/11</b>. Na sexta, 14, Otávio ligou para Marina perguntando sobre a jornalista: um contato do jornal, que ele conhecia, tinha comentado. Foi aí que ele começou a planejar o sábado.</p>
 
 <h3>Como</h3>
 <div class="timeline">

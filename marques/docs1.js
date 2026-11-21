@@ -30,7 +30,7 @@ doc(1,'dossie','A família','Dossiê sobre Marina, preparado pela família','Hel
 <h3>HÁBITOS</h3>
 <ul><li>Celular: (11) 8134-2290, linha corporativa da empresa.</li><li>Mora sozinha na Vila Madalena. Carro: Gol prata, que ficou na garagem do prédio dela (veio de táxi para o casamento).</li><li>Não bebe muito. Não usa drogas. Não tem namorado desde que terminou com o Caio, em 2006.</li><li>Teimosa. Quando acha que uma coisa está errada, não larga.</li></ul>
 <h3>ÚLTIMAS SEMANAS</h3>
-<p>Andava estranha desde agosto: trabalhando até tarde, irritada com o papai, falando em "fazer a coisa certa". Achei que era o casamento. Não era.</p>
+<p>Andava estranha desde agosto: trabalhando até tarde, irritada com o papai, falando em "fazer a coisa certa". Na hora achei que era nervoso de casamento.</p>
 <p><span class="margin-note">— Acrescento: a Marina vinha discordando de algumas decisões técnicas da empresa. Nada fora do normal entre uma arquiteta jovem e uma diretoria antiga. O.L.</span></p>
 </div>`);
 
