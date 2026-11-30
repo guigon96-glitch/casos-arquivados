@@ -14,6 +14,7 @@ main{padding:14px 10px 60px}
 .cabec input{width:130px;font-family:"IBM Plex Mono";padding:5px;background:#f1ead8;border:0}
 #volta{display:none;margin-bottom:10px}
 </style>
+<link rel="stylesheet" href="../ui.css">
 </head>
 <body>
 <div class="cabec"><span id="info">Arquivo do caso</span><span><input id="cod" placeholder="código"><button class="btn" style="padding:5px 9px" onclick="usar($('cod').value)">OK</button></span></div>
@@ -64,5 +65,6 @@ $('pessoas').innerHTML=CASE+VICTIMS.concat(CHARS).map(c=>`<div class="card ${c.n
 usar(location.hash.slice(1)||localStorage.getItem('marques_celular')||'1-0');
 window.addEventListener('hashchange',()=>usar(location.hash.slice(1)));
 </script>
+<script src="../ui.js"></script>
 </body>
 </html>

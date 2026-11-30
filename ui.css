@@ -1,0 +1,60 @@
+/* Camada comum de layout: carregada por último em todas as páginas. Só ajusta ritmo, foco e celular; o visual de cada caso continua no CSS dele. */
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%}
+
+/* Foco visível para teclado */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #d9b56a;outline-offset:2px}
+:where(a,button,input,select,textarea):focus:not(:focus-visible){outline:none}
+
+/* Botões: pisam no hover e afundam no clique */
+.btn,a.btn,.chip,nav.tabs button,.keys button,.acao,.opt,.docbtn{transition:background-color .15s,border-color .15s,color .15s,transform .12s}
+.btn:hover,a.btn:hover{filter:brightness(1.12)}
+.btn:active,a.btn:active,.chip:active,nav.tabs button:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
+/* Abas: uma linha só. No celular vira faixa com rolagem lateral, em vez de 4 a 7 linhas presas no topo. */
+nav.tabs{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:4px;padding:10px 12px;scroll-padding-inline:12px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:none;white-space:nowrap;padding:8px 10px;font-size:13.5px}
+@media(min-width:861px){nav.tabs{flex-wrap:wrap;justify-content:center;overflow:visible}}
+@media(max-width:860px){
+  nav.tabs{justify-content:flex-start;padding:8px 12px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  nav.tabs button{min-height:40px;padding:8px 12px;font-size:14px}
+}
+
+/* Link de volta: dentro do fluxo no celular, sem cobrir o título */
+.backlink,body>div[style*="position:relative"]>a[href="../"]{transition:background-color .15s,border-color .15s}
+.backlink:hover,body>div[style*="position:relative"]>a[href="../"]:hover{background:rgba(0,0,0,.7)!important;border-color:#d9b56a!important}
+
+/* Cabeçalho do caso */
+header.top .subtitle{max-width:62ch;margin-inline:auto;text-wrap:pretty;line-height:1.5}
+h1,h2,h3,h4{text-wrap:balance}
+.kicker{line-height:1.7}
+
+/* Leitura */
+.prose p,.prose li,.paper p{text-wrap:pretty}
+.paper{overflow-wrap:break-word}
+.paper table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:861px){.paper table{display:table}}
+footer{color:#9a937f;line-height:1.6;max-width:900px;margin-inline:auto}
+
+/* Celular */
+@media(max-width:600px){
+  header.top{padding-top:64px!important;padding-bottom:24px!important}
+  .kicker{font-size:10.5px;letter-spacing:.18em}
+  .subtitle{font-size:15.5px}
+  main{padding-left:12px;padding-right:12px}
+  .paper{padding:22px 16px}
+  .stamp{position:static;display:inline-block;margin:0 0 10px;transform:rotate(-3deg)}
+  .paper:has(> .stamp) .meta{padding-right:0}
+  .btn{min-height:44px}
+  .modal{padding:10px}
+  .modal .close{top:6px;right:8px;width:44px;height:44px;background:rgba(0,0,0,.6);border-radius:50%;line-height:1}
+  #countdown,#hud{gap:4px;padding:8px}
+  #countdown .cdtext{flex-basis:100%;text-align:center;margin:4px 0 0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
