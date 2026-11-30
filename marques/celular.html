@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquivo · A Madrinha do 7º Andar</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="jogo.css">
+<style>
+main{padding:14px 10px 60px}
+.paper{padding:20px 16px}
+.cabec{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#101315;border-bottom:1px solid #2c3438;font-family:"Special Elite";font-size:13px;color:#c8a85a}
+.cabec input{width:130px;font-family:"IBM Plex Mono";padding:5px;background:#f1ead8;border:0}
+#volta{display:none;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="cabec"><span id="info">Arquivo do caso</span><span><input id="cod" placeholder="código"><button class="btn" style="padding:5px 9px" onclick="usar($('cod').value)">OK</button></span></div>
+<nav class="tabs" id="tabs">
+  <button data-v="arquivo" class="active">Arquivo</button>
+  <button data-v="fotos">Fotos</button>
+  <button data-v="pessoas">Pessoas</button>
+  <button data-v="plantas">Plantas</button>
+</nav>
+<main>
+<section class="view active" id="v-arquivo"><button class="btn ghost" id="volta" onclick="lista()">← Voltar à lista</button><div id="lista"></div><div id="docview"></div></section>
+<section class="view" id="v-fotos"><div id="photos" class="photos"></div></section>
+<section class="view" id="v-pessoas"><div id="pessoas"></div></section>
+<section class="view" id="v-plantas"><div id="maps"></div></section>
+</main>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><button class="close" onclick="closeModal()">×</button><div class="inner" id="modalInner"></div></div>
+<script src="data_core.js"></script>
+<script src="docs1.js"></script>
+<script src="docs2.js"></script>
+<script src="docs3.js"></script>
+<script src="docs4.js"></script>
+<script src="docs5.js"></script>
+<script src="map.js"></script>
+<script src="tools_cfg.js"></script>
+<script>var G={items:{},done:{},flags:{}};</script>
+<script src="jogo_dados.js"></script>
+<script>
+var S={stage:1};
+const $=id=>document.getElementById(id);
+const ALL=()=>[...D.map(d=>d.id),...Object.keys(PH)];
+let DAY=1;
+function usar(code){code=(code||'').trim().replace(/^#/,'');const m=code.match(/^(\d)-([0-9a-z]+)$/i);if(!m){alert('Código inválido.');return;}
+ let n=0n;for(const c of m[2].toLowerCase())n=n*36n+BigInt(parseInt(c,36));
+ G.items={};ALL().forEach((id,i)=>{if((n>>BigInt(i))&1n)G.items[id]=1;});DAY=+m[1];
+ localStorage.setItem('marques_celular',code);history.replaceState(null,'','#'+code);$('cod').value='';render();}
+function go(v){document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));if(v==='plantas'){S.stage=Math.max(1,Math.min(DAY,has('planta1946')?5:3,has('memorial')||has('valet')||has('vigilia')?5:4));renderMaps();}window.scrollTo(0,0);}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const lidos=JSON.parse(localStorage.getItem('marques_celular_lidos')||'{}');
+function lista(){$('volta').style.display='none';$('docview').innerHTML='';
+ const docs=D.filter(d=>has(d.id)),grp={};docs.forEach(d=>(grp[d.group]=grp[d.group]||[]).push(d));
+ $('lista').innerHTML=Object.keys(grp).length?Object.entries(grp).map(([g,l])=>`<div class="grp" style="font-size:13px;margin-top:14px">${g.toUpperCase()}</div>`+l.map(d=>`<button class="docbtn ${lidos[d.id]?'read':''}" onclick="abrir('${d.id}')">${d.title}<small>${d.sub}</small></button>`).join('')).join(''):'<p class="small">Escaneiem o QR code da aba 📱 Celular na tela principal, ou digitem o código lá em cima.</p>';}
+function abrir(id){const d=D.find(x=>x.id===id);lidos[id]=1;localStorage.setItem('marques_celular_lidos',JSON.stringify(lidos));$('lista').innerHTML='';$('volta').style.display='inline-block';$('docview').innerHTML=d.html;if(id==='planta1946')$('planta1946svg').innerHTML=planta1946();window.scrollTo(0,0);}
+function openPhoto(k){const p=PH[k];$('modalInner').innerHTML=`<div><img src="img/${k}.jpg"></div><div class="back">${p.back}<div class="tech">${p.tech}</div></div>`;$('modal').classList.add('open');}
+function closeModal(){$('modal').classList.remove('open');}
+function render(){const n=Object.keys(G.items).length;$('info').textContent=`Dia ${DAY} · ${n} itens no arquivo`;lista();
+ $('photos').innerHTML=Object.keys(PH).filter(has).map(k=>`<div class="polaroid ${k[0]==='c'?'cftv':''}" style="--r:${PH[k].r}" onclick="openPhoto('${k}')"><img src="img/${k}.jpg" alt=""><div class="cap">${PH[k].cap}</div><div class="num">${k.toUpperCase()}</div></div>`).join('')||'<p class="small">Nenhuma foto ainda.</p>';}
+$('pessoas').innerHTML=CASE+VICTIMS.concat(CHARS).map(c=>`<div class="card ${c.n?'victim':''}" style="margin-bottom:14px"><img class="portrait" src="img/${c.id}.jpg" alt=""><div class="role">${c.role}</div><h4>${c.name}</h4><div class="small" style="color:#6b6352">${c.age} anos</div><p>${c.desc}</p><div class="facts">${c.facts||c.when}</div></div>`).join('');
+usar(location.hash.slice(1)||localStorage.getItem('marques_celular')||'1-0');
+window.addEventListener('hashchange',()=>usar(location.hash.slice(1)));
+</script>
+</body>
+</html>
