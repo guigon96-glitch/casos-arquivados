@@ -43,3 +43,55 @@
 .score{font-family:"Special Elite";border:2px solid #23201b;padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.7}
 .qr{background:#fff;padding:10px;display:inline-block;border-radius:4px}
 .code{font-family:"IBM Plex Mono";font-size:20px;color:#c8a85a;word-break:break-all}
+
+/* ---------- movimento da interface (ui.css desliga tudo com prefers-reduced-motion) ---------- */
+@keyframes j-fade{from{opacity:0}}
+@keyframes j-fadeout{to{opacity:0}}
+@keyframes j-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes j-modal{from{opacity:0;transform:translateY(22px) scale(.97)}}
+@keyframes j-drop{from{opacity:0;transform:translateY(-26px) rotate(-1.4deg)}60%{transform:translateY(3px) rotate(.3deg)}}
+@keyframes j-pop{from{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}}
+@keyframes j-doc{from{opacity:0;transform:translateY(14px) rotate(.5deg)}}
+@keyframes j-unfold{from{opacity:0;clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes j-now{50%{box-shadow:0 0 0 4px rgba(143,29,33,.35)}}
+@keyframes j-total{from{opacity:0;transform:scale(1.6) rotate(-3deg)}}
+
+/* modais: fundo escurece, cartão sobe; ao fechar, desce e some */
+.modal.open{animation:j-fade .22s ease-out}
+.modal.open .inner{animation:j-modal .34s cubic-bezier(.2,.8,.25,1)}
+.modal.closing{animation:j-fadeout .2s forwards;pointer-events:none}
+.modal .card2 .opt{animation:j-rise .32s backwards}
+.modal .card2 .opt:nth-of-type(1){animation-delay:.14s}.modal .card2 .opt:nth-of-type(2){animation-delay:.2s}
+.modal .card2 .opt:nth-of-type(3){animation-delay:.26s}.modal .card2 .opt:nth-of-type(4){animation-delay:.32s}
+.modal .card2 .opt:nth-of-type(n+5){animation-delay:.38s}
+.opt:hover{transform:translateX(4px)}
+.opt:active{transform:scale(.99)}
+
+/* mesa: ações entram em cascata, diário recebe a folha nova */
+#acoes .acao,#acoes .agrp{animation:j-rise .3s backwards}
+#acoes>:nth-child(2){animation-delay:.03s}#acoes>:nth-child(3){animation-delay:.06s}#acoes>:nth-child(4){animation-delay:.09s}
+#acoes>:nth-child(5){animation-delay:.12s}#acoes>:nth-child(6){animation-delay:.15s}#acoes>:nth-child(7){animation-delay:.18s}
+#acoes>:nth-child(n+8){animation-delay:.21s}
+.acao:hover:not(:disabled){transform:translateX(3px);box-shadow:-3px 4px 12px rgba(0,0,0,.35)}
+.acao:active:not(:disabled){transform:scale(.985)}
+.entry.fresh{animation:j-drop .6s cubic-bezier(.2,.9,.3,1.1)}
+.entry.fresh .chip{animation:j-pop .35s backwards}
+.entry.fresh .chip:nth-child(1){animation-delay:.45s}.entry.fresh .chip:nth-child(2){animation-delay:.55s}
+.entry.fresh .chip:nth-child(3){animation-delay:.65s}.entry.fresh .chip:nth-child(n+4){animation-delay:.75s}
+.chip:hover{transform:translateY(-2px)}
+
+/* HUD: o dia atual pulsa de leve */
+#hud .day.now{animation:j-now 2.8s ease-in-out infinite}
+
+/* arquivo, perguntas, dicas, deduções */
+#docview>*{animation:j-doc .4s ease-out}
+.docbtn:hover{transform:translateX(3px)}
+.qa.fresh{animation:j-drop .5s cubic-bezier(.2,.9,.3,1.1)}
+.hint .h.fresh{animation:j-unfold .5s ease-out}
+.ded.nope{animation:shake .45s}
+.ded.nope select{border-color:#8f1d21;box-shadow:0 0 0 2px rgba(143,29,33,.35)}
+
+/* pontuação final: linhas uma a uma, total carimbado */
+.score span{display:block;animation:j-rise .3s backwards;animation-delay:calc(var(--i)*.09s + .35s)}
+.score b{display:inline-block;margin-top:6px;animation:j-total .35s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--n)*.09s + .55s)}
+@media(prefers-reduced-motion:reduce){*{animation-delay:0s!important}}

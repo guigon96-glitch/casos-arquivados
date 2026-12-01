@@ -4,6 +4,7 @@ const LSK='marques_jogo_v1';
 const FRESH=()=>({day:0,hours:10,done:{},items:{},read:{},fichas:0,asked:{},ded:{},cofre:0,cofreLog:[],pen:null,alert:0,client:'otavio',strikes:0,hints:{},log:[],flags:{},lost:0,night:0,notes:'',end:null,penDay:0});
 let G=FRESH();
 try{const s=JSON.parse(localStorage.getItem(LSK));if(s)G=Object.assign(G,s);}catch(e){}
+let seenLog=G.log.length,fresh=null; // seenLog: só a folha nova do diário anima; fresh: pergunta/dica recém-aberta
 const save=()=>{try{localStorage.setItem(LSK,JSON.stringify(G));}catch(e){}};
 const $=id=>document.getElementById(id);
 const DIAS=['','Segunda, 17/09','Terça, 18/09','Quarta, 19/09','Quinta, 20/09','Sexta, 21/09'];
@@ -15,8 +16,8 @@ const reset=()=>{if(confirm('Apagar todo o progresso e recomeçar do zero?')){lo
 function go(v){document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
  ({mesa:renderMesa,arquivo:renderArquivo,plantas:renderPlantas,perguntas:renderPerguntas,deducoes:renderDeducoes,cofre:renderCofre,dicas:renderDicas,celular:renderCelular})[v]?.();window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-function modal(html,lock){const m=$('modal');$('modalInner').className='inner single';$('modalInner').innerHTML=html;m.classList.add('open');if(lock)m.dataset.lock=1;else delete m.dataset.lock;m.querySelector('.close').style.display=lock?'none':'';}
-function closeModal(){const m=$('modal');m.classList.remove('open');delete m.dataset.lock;}
+function modal(html,lock){const m=$('modal');m.classList.remove('closing');$('modalInner').className='inner single';$('modalInner').innerHTML=html;m.classList.add('open');if(lock)m.dataset.lock=1;else delete m.dataset.lock;m.querySelector('.close').style.display=lock?'none':'';}
+function closeModal(){const m=$('modal');if(!m.classList.contains('open'))return;delete m.dataset.lock;m.classList.add('closing');setTimeout(()=>{if(m.classList.contains('closing'))m.classList.remove('open','closing');},200);}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').dataset.lock)closeModal();});
 
 /* ---------- itens ---------- */
@@ -72,8 +73,8 @@ function renderMesa(){
   h+=`<div class="agrp">Fim do expediente</div><button class="acao" onclick="endDay()">${G.day===5?'Deixar dar 18h':'Encerrar o dia'}<small>${G.day===5?'O delegado arquiva o caso':'Mandar o relatório e dormir'}</small></button>`;
   if(G.day>=3&&G.strikes<3)h+=`<button class="acao" style="border-left-color:#2b4a7a" onclick="callForm()"><span class="hh">1h</span>📞 Ligar para o delegado Ramos<small>Só com fato novo: paradeiro ou autoria. ${G.strikes?`Ele já perdeu a paciência ${G.strikes}× com vocês.`:''}</small></button>`;
  }
- $('acoes').innerHTML=h;
- $('diario').innerHTML=G.log.slice().reverse().map((e,i)=>`<div class="entry ${i?'old':''}"><div class="when">${DIAS[e.day]} · ${e.clock}</div><h3>${e.t}</h3><p>${e.txt}</p>${e.itens&&e.itens.length?`<div class="chips">${e.itens.map(id=>`<button class="chip ${PH[id]?'ph':''}" onclick="openItem('${id}')">${label(id)}</button>`).join('')}</div>`:''}</div>`).join('');}
+ $('acoes').innerHTML=h;const novo=G.log.length>seenLog;seenLog=G.log.length;
+ $('diario').innerHTML=G.log.slice().reverse().map((e,i)=>`<div class="entry ${i?'old':novo?'fresh':''}"><div class="when">${DIAS[e.day]} · ${e.clock}</div><h3>${e.t}</h3><p>${e.txt}</p>${e.itens&&e.itens.length?`<div class="chips">${e.itens.map(id=>`<button class="chip ${PH[id]?'ph':''}" onclick="openItem('${id}')">${label(id)}</button>`).join('')}</div>`:''}</div>`).join('');}
 
 /* ---------- HUD ---------- */
 function renderHud(){
@@ -92,7 +93,7 @@ function renderArquivo(){
  const d=current&&D.find(x=>x.id===current);
  $('docview').innerHTML=d?d.html:`<div class="paper typed"><h2>Arquivo</h2><p>Tudo o que vocês coletaram fica aqui. Documentos lidos ficam marcados com ✓. Fotos abrem ampliadas, com o verso.</p><p>Dica: abram a aba 📱 Celular para ler os documentos no celular enquanto a tela principal fica nas decisões.</p></div>`;
  if(current==='planta1946')$('planta1946svg').innerHTML=planta1946();}
-function openPhoto(k){const p=PH[k];if(window.FX&&FX.dvr(k,p))return;$('modalInner').className='inner';$('modalInner').innerHTML=`<div><img src="img/${k}.jpg"></div><div class="back">${p.back}<div class="tech">${p.tech}</div></div>`;delete $('modal').dataset.lock;$('modal').querySelector('.close').style.display='';$('modal').classList.add('open');}
+function openPhoto(k){const p=PH[k];if(window.FX&&FX.dvr(k,p))return;$('modalInner').className='inner';$('modalInner').innerHTML=`<div><img src="img/${k}.jpg"></div><div class="back">${p.back}<div class="tech">${p.tech}</div></div>`;delete $('modal').dataset.lock;$('modal').querySelector('.close').style.display='';$('modal').classList.remove('closing');$('modal').classList.add('open');}
 
 /* ---------- pessoas ---------- */
 $('pessoas').innerHTML=CASE+`<h2 class="secth">A desaparecida</h2><div class="grid c2">`+VICTIMS.map(v=>`<div class="card victim"><img class="portrait" src="img/${v.id}.jpg" alt="${v.name}"><div class="role">${v.n} · ${v.role}</div><h4>${v.name}</h4><div class="small" style="color:#6b6352">${v.age} anos</div><p>${v.desc}</p><div class="facts">${v.when}</div></div>`).join('')+`</div><h2 class="secth">Envolvidos</h2><div class="grid c2">`+CHARS.map(c=>`<div class="card"><img class="portrait" src="img/${c.id}.jpg" alt="${c.name}"><div class="role">${c.role}</div><h4>${c.name}</h4><div class="small" style="color:#6b6352">${c.age} anos</div><p>${c.desc}</p><div class="facts">${c.facts}</div></div>`).join('')+`</div><h2 class="secth">Outras pessoas</h2><div class="grid c3">`+WIT.map(w=>`<div class="card"><h4 style="font-size:17px">${w[1]}</h4><p style="font-size:14px">${w[2]}</p></div>`).join('')+`</div>`;
@@ -105,10 +106,10 @@ function renderPlantas(){S.stage=mapStage();renderMaps();}
 function renderPerguntas(){
  const Q=TOOLS_CFG.questions;let h=`<h2>Fichas de perguntas</h2><p>Cada dia rende 3 fichas, e as que sobram ficam para depois. Uma ficha = uma pergunta extra a alguém que vocês já entrevistaram. Vocês têm <b>${G.fichas}</b>.</p>`;
  Object.entries(PESSOA_ACAO).forEach(([p,a])=>{if(!G.done[a])return;const c=CHARS.find(x=>x.id===p);
-  h+=`<h3>${c.name}</h3>`+Q[p].map((q,i)=>{const k=p+'-'+i;if(G.asked[k])return `<div class="qa"><b>P: ${q.q}</b><br>R: ${q.a}</div>`;
+  h+=`<h3>${c.name}</h3>`+Q[p].map((q,i)=>{const k=p+'-'+i;if(G.asked[k])return `<div class="qa ${fresh===k?'fresh':''}"><b>P: ${q.q}</b><br>R: ${q.a}</div>`;
    if(q.s>G.day)return '';return `<button class="btn ghost" style="margin:4px 0;text-align:left" ${G.fichas<1||G.end?'disabled':''} onclick="ask('${p}',${i})">🎟 ${q.q}</button><br>`;}).join('');});
- $('perguntas').innerHTML=h;}
-function ask(p,i){if(G.fichas<1)return;G.fichas--;G.asked[p+'-'+i]=1;const q=TOOLS_CFG.questions[p][i];
+ $('perguntas').innerHTML=h;fresh=null;}
+function ask(p,i){if(G.fichas<1)return;G.fichas--;G.asked[p+'-'+i]=1;fresh=p+'-'+i;const q=TOOLS_CFG.questions[p][i];
  if(p==='rodrigo'&&q.s===3)G.flags.lumen=1;
  if(p==='lucia'&&q.s===4)G.flags.garagem=1;
  save();render();renderPerguntas();}
@@ -122,7 +123,7 @@ function renderDeducoes(){
  $('deducoes').innerHTML=h;}
 function deduzir(id){const d=DEDUCOES.find(x=>x.id===id),v=$('dd-'+id).value;if(v==='')return;
  const ok=+v===d.a;if(ok)G.ded[id]='ok';else G.ded[id]=(G.ded[id]||0)+1;save();renderDeducoes();
- if(window.FX){if(ok){FX.sfx.good();document.querySelector('.ded[data-d="'+id+'"]').classList.add('okstamp');}else FX.sfx.buzz();}}
+ if(window.FX){if(ok){FX.sfx.good();document.querySelector('.ded[data-d="'+id+'"]').classList.add('okstamp');}else{FX.sfx.buzz();const el=document.querySelector('.ded[data-d="'+id+'"]');el.classList.add('nope');}}}
 
 /* ---------- cofre ---------- */
 let CODE='';
@@ -154,9 +155,9 @@ function pen(o){G.pen=o;G.penDay=G.day;if(o==='otavio')G.alert+=5;if(o==='delega
 
 /* ---------- dicas ---------- */
 function renderDicas(){let h=`<h2>Dicas</h2><p>Travaram? Cada dica custa pontos na nota final: ${DICA_CUSTO.join(', ')} pontos, da mais leve à mais forte. Só abrem as dicas dos dias que já começaram.</p>`;
- for(let d=1;d<=Math.max(1,G.day);d++)h+=`<div class="hint"><h4>${DIAS[d].toUpperCase()}</h4>`+DICAS[d].map((t,i)=>{const k=d+'-'+i;return G.hints[k]?`<div class="h show">${t}</div>`:`<button class="btn ghost" style="margin:4px 4px 0 0" onclick="dica('${k}')">Dica ${i+1} (−${DICA_CUSTO[i]})</button>`;}).join('')+`</div>`;
- $('dicas').innerHTML=h;}
-function dica(k){if(!confirm('Abrir esta dica? Ela custa pontos.'))return;G.hints[k]=1;save();renderDicas();}
+ for(let d=1;d<=Math.max(1,G.day);d++)h+=`<div class="hint"><h4>${DIAS[d].toUpperCase()}</h4>`+DICAS[d].map((t,i)=>{const k=d+'-'+i;return G.hints[k]?`<div class="h show ${fresh===k?'fresh':''}">${t}</div>`:`<button class="btn ghost" style="margin:4px 4px 0 0" onclick="dica('${k}')">Dica ${i+1} (−${DICA_CUSTO[i]})</button>`;}).join('')+`</div>`;
+ $('dicas').innerHTML=h;fresh=null;}
+function dica(k){if(!confirm('Abrir esta dica? Ela custa pontos.'))return;G.hints[k]=1;fresh=k;save();renderDicas();}
 
 /* ---------- celular ---------- */
 const ALL=()=>[...D.map(d=>d.id),...Object.keys(PH)];
@@ -210,7 +211,7 @@ function showEnd(){const e=FINAIS[G.end],c=G.call||{};let extra='';
  if(G.end==='E1')extra+=`<p>Otávio Lacerda é preso no sábado, no aeroporto de Cumbica, com uma passagem para Lisboa no bolso.${c.cumplice==='sergio'?' Sérgio, o recepcionista, colabora e responde em liberdade.':''}</p>`;
  const [p,r]=pontos(),nota=p>=110?'S · detetives de verdade':p>=85?'A · excelente':p>=60?'B · bom trabalho':p>=35?'C · deu para o gasto':'D · melhor voltar para os casos de traição';
  modal(`<div class="card2"><img class="endimg" src="img/${e.img}.jpg" alt=""><div class="kicker" style="color:#8f1d21">Final · ${DIAS[G.endDay]}</div><h2>${e.t}</h2>${e.txt.replace('Às 17h40,',`Às ${G.endClock||'17h40'} de ${DIAS[G.endDay].split(',')[0].toLowerCase()},`)}${extra}
- <div class="score">${r.map(x=>`${x[0]}: ${x[1]>0?'+':''}${x[1]}`).join('<br>')}<br><b>Total: ${p} pontos · Nota ${nota}</b></div>
+ <div class="score" style="--n:${r.length}">${r.map((x,i)=>`<span style="--i:${i}">${x[0]}: ${x[1]>0?'+':''}${x[1]}</span>`).join('')}<b>Total: ${p} pontos · Nota ${nota}</b></div>
  <p style="margin-top:16px"><button class="btn" onclick="solucao()">Ler a solução completa</button> <button class="btn ghost" style="color:#23201b" onclick="reset()">Jogar de novo</button></p><div id="solbox" class="prose" style="color:#23201b"></div></div>`);}
 function solucao(){if(!confirm('A solução conta tudo o que aconteceu naquela noite. Abrir?'))return;$('solbox').innerHTML=SOLUTION.replace(/color:#f3ecd9/g,'');$('solbox').scrollIntoView({behavior:'smooth'});}
 
