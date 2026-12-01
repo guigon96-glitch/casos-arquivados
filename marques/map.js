@@ -1,7 +1,14 @@
 /* ================== PLANTAS DO HOTEL ================== */
 const T=(x,y,s,sz=12,c='#23201b',a='middle',w='normal')=>`<text x="${x}" y="${y}" font-family="Special Elite" font-size="${sz}" fill="${c}" text-anchor="${a}" font-weight="${w}">${s}</text>`;
-const R=(x,y,w,h,l='',f='#efe4c8',sz=12,dash='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#23201b" stroke-width="2.5" ${dash?`stroke-dasharray="${dash}"`:''}/>`+(l?l.split('|').map((ln,i,a)=>T(x+w/2,y+h/2+4+(i-(a.length-1)/2)*15,ln,sz)).join(''):'');
-const HATCH=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#8b8066" stroke-width="2"/></pattern><pattern id="tile" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#ede3c6"/><path d="M0 0H14V14" fill="none" stroke="#d9cba6" stroke-width="1"/></pattern></defs>`;
+const BED=(x,y)=>`<g opacity=".55"><rect x="${x}" y="${y}" width="34" height="44" rx="2" fill="#fbf6e8" stroke="#5a4f3c" stroke-width="1.2"/><rect x="${x+3}" y="${y+3}" width="12" height="8" rx="2" fill="none" stroke="#5a4f3c"/><rect x="${x+19}" y="${y+3}" width="12" height="8" rx="2" fill="none" stroke="#5a4f3c"/><path d="M${x} ${y+16}H${x+34}" stroke="#5a4f3c"/></g>`;
+const STAIR=(x,y,w,h)=>{let s='';for(let i=1;i<9;i++)s+=`<path d="M${x+6} ${y+h*i/9}H${x+w-6}" stroke="#8b8066" stroke-width="1"/>`;return `<g opacity=".7">${s}<path d="M${x+w/2} ${y+h-8}V${y+10}m-6 8l6-8 6 8" fill="none" stroke="#5a4f3c" stroke-width="1.4"/></g>`;};
+const LIFT=(x,y,w,h)=>`<path d="M${x+5} ${y+5}L${x+w-5} ${y+h-5}M${x+w-5} ${y+5}L${x+5} ${y+h-5}" stroke="#8b8066" stroke-width="1" opacity=".6"/>`;
+const R=(x,y,w,h,l='',f='#efe4c8',sz=12,dash='')=>{const k=(l||'').split('|')[0];let extra='';
+ if(/^\d{3}$/.test(k)&&w>=110)extra=BED(x+w-44,y+h-56);
+ else if(/^Escada/.test(k))extra=STAIR(x,y,w,h);
+ else if(/^Elev/.test(k))extra=LIFT(x,y,w,h);
+ return `<g class="room"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#23201b" stroke-width="4" ${dash?`stroke-dasharray="${dash}"`:''}/><rect x="${x+3}" y="${y+3}" width="${Math.max(0,w-6)}" height="${Math.max(0,h-6)}" fill="none" stroke="#23201b" stroke-width=".8" opacity=".55"/>${extra}`+(l?l.split('|').map((ln,i,a)=>T(x+w/2,y+h/2+4+(i-(a.length-1)/2)*15,ln,sz)).join(''):'')+`</g>`;};
+const HATCH=`<defs><filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .47  0 0 0 0 .33  0 0 0 .22 0"/></filter><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9aa86" stroke-width=".5" opacity=".55"/></pattern><radialGradient id="stain"><stop offset=".8" stop-color="#a98a52" stop-opacity="0"/><stop offset=".92" stop-color="#a98a52" stop-opacity=".22"/><stop offset="1" stop-color="#a98a52" stop-opacity="0"/></radialGradient><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#8b8066" stroke-width="2"/></pattern><pattern id="tile" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#ede3c6"/><path d="M0 0H14V14" fill="none" stroke="#d9cba6" stroke-width="1"/></pattern></defs>`;
 const FLOORS={
  terreo:{name:'Térreo',draw:()=>{let s=R(40,40,920,470,'','url(#tile)');
   s+=R(40,40,300,230,'Salão Imperial|(festa)','#e9dcb8',15);
@@ -99,17 +106,47 @@ const FLOORS={
 };
 const PINC={cam:['#6b2f7a','◉'],porta:['#2b4a7a','▤'],pessoa:['#8f1d21','●'],pista:['#a77a12','!']};
 let FLOOR='andar7';
-function floorSVG(k){const f=FLOORS[k];let s=HATCH+f.draw();
- f.pins.filter(p=>p[1]<=S.stage).forEach(p=>{const [c,g]=PINC[p[4]];s+=`<g class="mpin" data-id="${p[0]}" transform="translate(${p[2]},${p[3]})" style="cursor:pointer"><circle r="13" fill="${c}" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="13" fill="#fff" font-family="Arial">${g}</text></g>`;});
+const SHEET=()=>`<rect x="0" y="0" width="1000" height="550" fill="#efe6cc"/><rect x="0" y="0" width="1000" height="550" fill="url(#grid)"/><circle cx="905" cy="470" r="70" fill="url(#stain)"/>`;
+const SHEETTOP=()=>`<rect x="0" y="0" width="1000" height="550" filter="url(#paper)" pointer-events="none"/><g transform="translate(978,24)" opacity=".75"><path d="M0 -14L6 8L0 3L-6 8Z" fill="#23201b"/><text y="22" text-anchor="middle" font-family="Special Elite" font-size="11" fill="#23201b">N</text></g><g transform="translate(40,532)" opacity=".8"><path d="M0 0H100" stroke="#23201b" stroke-width="2"/><path d="M0 -5V5M50 -4V4M100 -5V5" stroke="#23201b" stroke-width="1.5"/><text x="0" y="-8" font-family="Special Elite" font-size="9" fill="#23201b">0</text><text x="100" y="-8" text-anchor="middle" font-family="Special Elite" font-size="9" fill="#23201b">10 m</text></g>`;
+function floorSVG(k){const f=FLOORS[k];let s=HATCH+SHEET()+f.draw()+SHEETTOP();
+ f.pins.filter(p=>p[1]<=S.stage).forEach(p=>{const [c,g]=PINC[p[4]];s+=`<g class="mpin${p[1]===S.stage&&S.stage>1?' novo':''}" data-id="${p[0]}" transform="translate(${p[2]},${p[3]})" style="cursor:pointer" tabindex="0" role="button" aria-label="${p[5].replace(/"/g,'')}"><circle class="halo" r="13" fill="none" stroke="${c}" stroke-width="3"/><g class="pin-in"><circle r="13" fill="${c}" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="13" fill="#fff" font-family="Arial">${g}</text></g></g>`;});
  return `<svg viewBox="0 0 1000 550" id="floorsvg">${s}</svg>`;}
-function renderMaps(){
+const FLOOR_N={subsolo:-1,terreo:0,andar5:5,andar7:7},FLOOR_L={subsolo:'S',terreo:'T',andar5:'5',andar7:'7'};
+let VB=[0,0,1000,550],MAPSEL=null;
+function renderMaps(anim){
  const el=document.getElementById('maps');if(!el)return;
  el.innerHTML=`<div class="mapwrap"><div class="maph">HOTEL MARQUÊS DE ITU · PLANTAS POR ANDAR · clique nos marcadores · novos marcadores aparecem a cada envelope</div>
- <div class="floorbtns">${Object.entries(FLOORS).map(([k,f])=>`<button class="${k===FLOOR?'on':''}" onclick="FLOOR='${k}';renderMaps()">${f.name}</button>`).join('')}</div>
- ${floorSVG(FLOOR)}
- <div id="mapinfo" style="margin-top:12px;padding:14px 16px;background:#fbf6e8;border:1px solid #b9aa86;border-left:5px solid #8f1d21;min-height:60px;font-size:15px"><i style="color:#6b6352">Clique num marcador para ver os detalhes.</i></div>
+ <div class="floorbar"><div class="floorbtns">${Object.entries(FLOORS).map(([k,f])=>`<button class="${k===FLOOR?'on':''}" onclick="changeFloor('${k}')">${f.name}</button>`).join('')}</div>
+ <div class="zoombtns"><button type="button" onclick="mapZoom(1/1.4)" aria-label="Aproximar">＋</button><button type="button" onclick="mapZoom(1.4)" aria-label="Afastar">－</button><button type="button" onclick="mapZoom(0)" aria-label="Ver a planta inteira">⤢</button></div></div>
+ <div class="mapvp ${anim||''}"><div class="liftind" aria-hidden="true">${FLOOR_L[FLOOR]}</div>${floorSVG(FLOOR)}</div>
+ <div id="mapinfo" style="margin-top:12px;padding:14px 16px;background:#fbf6e8;border:1px solid #b9aa86;border-left:5px solid #8f1d21;min-height:60px;font-size:15px"><i style="color:#6b6352">Clique num marcador para ver os detalhes. Para aproximar, use ＋ ou dois cliques; com zoom, arraste para mover.</i></div>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13px;font-family:'Special Elite'">${Object.entries({cam:'câmera',porta:'leitor de cartão / registro',pessoa:'pessoa / quarto',pista:'pista'}).map(([k,v])=>`<span style="color:${PINC[k][0]}">${PINC[k][1]} ${v}</span>`).join('')}<span>Elevador social e escadaria social: câmeras só na cabine e nos halls (DVR 1). Escada de serviço: câmeras só nos patamares do térreo e do subsolo (DVR 2).</span></div></div>`;
- el.querySelectorAll('.mpin').forEach(g=>g.addEventListener('click',()=>{const p=FLOORS[FLOOR].pins.find(x=>x[0]===g.dataset.id);document.getElementById('mapinfo').innerHTML=`<div style="font-family:'Playfair Display';font-size:20px;margin-bottom:4px">${p[5]}</div><div>${p[6]}</div>`;}));
+ const svg=el.querySelector('#floorsvg');svg.setAttribute('viewBox',VB.join(' '));
+ const pick=(g,quiet)=>{const p=FLOORS[FLOOR].pins.find(x=>x[0]===g.dataset.id);MAPSEL=p[0];el.querySelectorAll('.mpin').forEach(x=>x.classList.toggle('sel',x===g));if(window.FX&&!quiet)FX.sfx.clack();
+  document.getElementById('mapinfo').innerHTML=`<div style="font-family:'Playfair Display';font-size:20px;margin-bottom:4px">${p[5]}</div><div>${p[6]}</div>`;};
+ el.querySelectorAll('.mpin').forEach(g=>{g.addEventListener('click',()=>{if(svg.dataset.dragged)return;pick(g);});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g);}});if(g.dataset.id===MAPSEL)pick(g,1);});
+ mapPan(svg);
+}
+// troca de andar com "viagem" de elevador: um estalo por andar e o ding na chegada
+function changeFloor(k){if(k===FLOOR)return;const d=FLOOR_N[k]-FLOOR_N[FLOOR],vp=document.querySelector('.mapvp');FLOOR=k;VB=[0,0,1000,550];MAPSEL=null;
+ if(!window.FX||!vp){renderMaps();return;}
+ const n=Math.min(Math.abs(d),7),ind=vp.querySelector('.liftind');vp.classList.add(d>0?'up':'down','moving');
+ for(let i=0;i<n;i++)FX.sfx.tick(i*.11);
+ if(ind)ind.textContent=FLOOR_L[k];
+ setTimeout(()=>{renderMaps(d>0?'arrive-up':'arrive-down');FX.sfx.ding();},Math.max(380,n*110));}
+function mapZoom(f){const svg=document.getElementById('floorsvg');if(!svg)return;
+ if(!f){VB=[0,0,1000,550];clampVB();}else{const w=Math.min(1000,Math.max(220,VB[2]*f)),cx=VB[0]+VB[2]/2,cy=VB[1]+VB[3]/2;VB=[cx-w/2,cy-w*.275,w,w*.55];clampVB();}
+ svg.setAttribute('viewBox',VB.join(' '));}
+function clampVB(){VB[0]=Math.min(Math.max(VB[0],0),1000-VB[2]);VB[1]=Math.min(Math.max(VB[1],0),550-VB[3]);const sv=document.getElementById('floorsvg');if(sv)sv.style.touchAction=VB[2]<999?'none':'pan-y';}
+function mapPan(svg){const pts=new Map();let start=null,d0=0;
+ const toSvg=(x,y)=>{const r=svg.getBoundingClientRect();return [VB[0]+(x-r.left)/r.width*VB[2],VB[1]+(y-r.top)/r.height*VB[3]];};
+ svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);delete svg.dataset.dragged;start={x:e.clientX,y:e.clientY,vb:VB.slice()};if(pts.size===2){const [a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);}});
+ svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0){const w=Math.min(1000,Math.max(220,start.vb[2]*d0/d)),c=toSvg((a[0]+b[0])/2,(a[1]+b[1])/2);VB=[c[0]-w/2,c[1]-w*.275,w,w*.55];clampVB();svg.setAttribute('viewBox',VB.join(' '));svg.dataset.dragged=1;}return;}
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)>6&&VB[2]<1000){svg.dataset.dragged=1;try{svg.setPointerCapture(e.pointerId);}catch(_){}VB=[start.vb[0]-dx/r.width*VB[2],start.vb[1]-dy/r.height*VB[3],VB[2],VB[3]];clampVB();svg.setAttribute('viewBox',VB.join(' '));}});
+ const up=e=>{pts.delete(e.pointerId);if(!pts.size){start=null;setTimeout(()=>delete svg.dataset.dragged,0);}};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ svg.addEventListener('dblclick',e=>{const c=toSvg(e.clientX,e.clientY),w=VB[2]<=400?1000:Math.max(220,VB[2]/1.8);VB=[c[0]-w/2,c[1]-w*.275,w,w*.55];clampVB();svg.setAttribute('viewBox',VB.join(' '));});
 }
 
 /* planta de 1946, desenhada dentro do documento */

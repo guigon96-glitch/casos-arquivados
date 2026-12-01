@@ -37,8 +37,9 @@ function renderList(){
 }
 function openDoc(id){current=id;const d=D.find(x=>x.id===id);S.read[id]=1;save();document.getElementById('docview').innerHTML=d.html;if(id==='planta1946')document.getElementById('planta1946svg').innerHTML=planta1946();renderList();if(window.innerWidth<860)document.getElementById('docview').scrollIntoView({behavior:'smooth'});}
 function tryGate(st){const v=document.getElementById('gate'+st).value,fb=document.getElementById('fb'+st),g=GATES[st];
- if(v===g.a){S.stage=st;save();renderList();renderPhotos();renderHints();document.getElementById('docview').innerHTML=`<div class="paper typed"><div class="stamp">${DAYS[st].split(',')[0].toUpperCase()}</div><h2>${NAMES[st]}</h2><p>Correto. Amanhece ${DAYS[st].toLowerCase()}. Há documentos novos na lista, fotos novas e marcadores novos nas plantas do hotel${st===3?'. A aba 🔐 Cofre 704 foi liberada':''}${st===4?', incluindo a planta de 1946 sobreposta':''}.</p>${st===5?'<p><b>Último dia.</b> O delegado arquiva o caso às 18h.</p>':''}</div>`;}
- else{fb.className='feedback bad';fb.textContent=v?g.bad:'Escolham uma resposta.';}}
+ if(v===g.a){S.stage=st;save();renderList();renderPhotos();renderHints();
+  if(window.FX)FX.dayTurn(st-1,st,DAYS[st]).then(()=>FX.envelope(NAMES[st],D.filter(d=>d.stage===st&&visible(d)).map(d=>d.title).concat(Object.keys(PH).filter(k=>PH[k].stage===st).map(k=>'📷 '+PH[k].cap))));document.getElementById('docview').innerHTML=`<div class="paper typed"><div class="stamp">${DAYS[st].split(',')[0].toUpperCase()}</div><h2>${NAMES[st]}</h2><p>Correto. Amanhece ${DAYS[st].toLowerCase()}. Há documentos novos na lista, fotos novas e marcadores novos nas plantas do hotel${st===3?'. A aba 🔐 Cofre 704 foi liberada':''}${st===4?', incluindo a planta de 1946 sobreposta':''}.</p>${st===5?'<p><b>Último dia.</b> O delegado arquiva o caso às 18h.</p>':''}</div>`;}
+ else{fb.className='feedback bad';fb.textContent=v?g.bad:'Escolham uma resposta.';if(v&&window.FX)FX.sfx.buzz();}}
 
 /* ---------- COFRE ---------- */
 let CODE='';
@@ -50,18 +51,18 @@ function renderCofre(){const el=document.getElementById('cofre');
  <div class="small" style="text-align:center;margin-top:8px;color:#9d9580">Digitem 4 dígitos e apertem #. C apaga.</div></div>
  <div class="paper telex" style="max-width:520px"><div class="meta" style="font-family:'IBM Plex Mono'">MEMÓRIA DE AUDITORIA DO COFRE</div><pre style="font-family:'IBM Plex Mono';font-size:13px;white-space:pre-wrap">${S.cofreLog.length?S.cofreLog.map(l=>l).join('\n'):'(nenhuma tentativa registrada desde 15/09 15:31, CÓDIGO DEFINIDO PELO HÓSPEDE)'}</pre>
  ${S.cofre?`<p style="font-family:'Source Serif 4'">Dentro do cofre: <b>um pen drive</b> de 1 GB, e só isso. Os arquivos estão no Arquivo, no Envelope 3, em "Pen drive (cofre 704)".</p><button class="btn" onclick="go('arquivo')">Ler o pen drive →</button>`:''}</div>`;}
-function key(k){if(S.cofre)return;
+function key(k){if(S.cofre)return;if(window.FX)FX.sfx.beep();
  if(k==='C')CODE='';
  else if(k==='#'){if(CODE.length<4){CODE='';renderCofre();return;}
   const t=new Date(),stamp=`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-  if(CODE===COFRE.code){S.cofre=1;S.cofreLog.push(`${stamp}  ****  ABERTO`);save();CODE='';renderCofre();renderList();return;}
-  S.cofreLog.push(`${stamp}  ${CODE}  ERRO`);save();CODE='';renderCofre();const d=document.getElementById('safedisp');d.textContent='ERRO';d.classList.add('bad');return;}
+  if(CODE===COFRE.code){S.cofre=1;S.cofreLog.push(`${stamp}  ****  ABERTO`);save();CODE='';renderCofre();renderList();if(window.FX)FX.safeOpen(document.getElementById('cofre'));return;}
+  S.cofreLog.push(`${stamp}  ${CODE}  ERRO`);save();CODE='';renderCofre();const d=document.getElementById('safedisp');d.textContent='ERRO';d.classList.add('bad');if(window.FX)FX.safeErr(document.getElementById('cofre'));return;}
  else if(CODE.length<4)CODE+=k;
  renderCofre();}
 
 /* ---------- FOTOS ---------- */
 function renderPhotos(){let h='';for(let st=1;st<=S.stage;st++){const ks=Object.keys(PH).filter(k=>PH[k].stage===st);if(!ks.length)continue;h+=`<div class="stageph">${NAMES[st].toUpperCase()}</div><div class="photos">`+ks.map(k=>`<div class="polaroid ${k[0]==='c'?'cftv':''}" style="--r:${PH[k].r}" onclick="openPhoto('${k}')"><img src="img/${k}.jpg" alt=""><div class="cap">${PH[k].cap}</div><div class="num">${k.toUpperCase()}</div></div>`).join('')+`</div>`;}document.getElementById('photos').innerHTML=h;}
-function openPhoto(k){const p=PH[k];document.getElementById('modalInner').innerHTML=`<div><img src="img/${k}.jpg"></div><div class="back">${p.back}<div class="tech">${p.tech}</div></div>`;document.getElementById('modal').classList.add('open');}
+function openPhoto(k){const p=PH[k];if(window.FX&&FX.dvr(k,p))return;document.getElementById('modalInner').innerHTML=`<div><img src="img/${k}.jpg"></div><div class="back">${p.back}<div class="tech">${p.tech}</div></div>`;document.getElementById('modal').classList.add('open');}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
@@ -84,6 +85,7 @@ function accuse(){
  else if(ok[4])verdict='⚠️ A polícia encontra Marina viva graças ao relatório de vocês, mas o culpado está errado. Ele embarca para Lisboa no sábado.';
  else if(ok[0])verdict='⚠️ Vocês apontaram o culpado, mas não onde ela está. A polícia prende o suspeito e ele não diz nada. Correm contra o tempo.';
  else verdict='❌ O caso vai para a gaveta às 18h. Leiam a solução.';
+ if(window.FX)FX.stamp('RELATÓRIO ENTREGUE');
  R.innerHTML=`<div class="result">${ACCUSE_Q.map((q,i)=>`${q[1].replace(/^\d\.\s*/,'').replace(/\(Bônus\)\s*/,'')} ${ok[i]?'✔️':'✖️'}`).join('<br>')}<br><br>Pontuação: ${pts} / 5,5<br><br>${verdict}</div><p><button class="btn" onclick="showSolution()">Ler a solução completa</button></p>`;
 }
 function showSolution(){const s=document.getElementById('solution');s.style.display='block';s.innerHTML=SOLUTION;s.scrollIntoView({behavior:'smooth'});}

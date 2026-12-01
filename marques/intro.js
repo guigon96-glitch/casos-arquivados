@@ -1,35 +1,10 @@
 // Abertura do modo investigação: cenas com texto datilografado e som sintetizado (Web Audio, sem arquivos).
 // Abre sozinha num jogo novo; ?intro força; Intro.play() reprisa.
 var Intro=(function(){
-  var root,ac,master,muted=false,run=0,loops=[];
-
-  // ---------- som ----------
-  function audio(){
-    if(ac)return;
-    try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
-    master=ac.createGain();master.gain.value=muted?0:.9;master.connect(ac.destination);
-  }
-  var noiseBuf;
-  function noise(){if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}var s=ac.createBufferSource();s.buffer=noiseBuf;return s;}
-  function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);}
-  function burst(freq,q,peak,dec,type){if(!ac)return;var t=ac.currentTime,s=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;env(g,t,.002,peak,dec);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dec+.05);}
-  function tone(freq,peak,dec,type,when){if(!ac)return;var t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq;env(g,t,.005,peak,dec);o.connect(g);g.connect(master);o.start(t);o.stop(t+dec+.05);}
-  var sfx={
-    key:function(){burst(1800+Math.random()*1400,3,.35,.045);burst(250,1,.15,.03,'lowpass');},
-    bell:function(){tone(2350,.12,.9);tone(4700,.04,.5);},
-    flash:function(){burst(5000,.7,.5,.18,'highpass');tone(1900,.05,.25,'triangle');},
-    tick:function(){tone(140,.18,.06,'square');burst(900,4,.1,.04);},
-    ding:function(){tone(1318,.28,1.6);tone(1046,.28,2.2,'sine',.42);},
-    thud:function(){if(!ac)return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.25);env(g,t,.004,.9,.4);o.connect(g);g.connect(master);o.start(t);o.stop(t+.5);burst(400,.8,.5,.15,'lowpass');},
-    static:function(dur){if(!ac)return;var t=ac.currentTime,s=noise(),f=ac.createBiquadFilter(),g=ac.createGain();s.loop=true;f.type='highpass';f.frequency.value=900;g.gain.setValueAtTime(.32,t);g.gain.setValueAtTime(.32,t+dur-.05);g.gain.linearRampToValueAtTime(0.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.05);}
-  };
-  function loop(kind){ // chuva e zumbido grave de tensão, com fade
-    if(!ac)return;var t=ac.currentTime,g=ac.createGain(),src,f=ac.createBiquadFilter();g.gain.setValueAtTime(0.0001,t);
-    if(kind==='rain'){src=noise();src.loop=true;f.type='lowpass';f.frequency.value=1400;g.gain.exponentialRampToValueAtTime(.16,t+2.5);}
-    else{src=ac.createOscillator();src.type='sawtooth';src.frequency.value=49;f.type='lowpass';f.frequency.value=180;g.gain.exponentialRampToValueAtTime(.12,t+4);}
-    src.connect(f);f.connect(g);g.connect(master);src.start(t);var h={g:g,src:src};loops.push(h);return h;
-  }
-  function stop(h,fade){if(!h||!ac)return;var t=ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setValueAtTime(Math.max(h.g.gain.value,.0001),t);h.g.gain.exponentialRampToValueAtTime(.0001,t+(fade||1));h.src.stop(t+(fade||1)+.05);loops=loops.filter(function(x){return x!==h;});}
+  var root,run=0,loops=[],sfx=FX.sfx; // som vem de fx.js
+  function audio(){FX.audio();}
+  function loop(k){var h=FX.loop(k);if(h)loops.push(h);return h;}
+  function stop(h,f){FX.stop(h,f);loops=loops.filter(function(x){return x!==h;});}
 
   // ---------- tempo ----------
   function wait(ms,id){return new Promise(function(ok,no){setTimeout(function(){id===run?ok():no('x');},ms);});}
@@ -71,7 +46,7 @@ var Intro=(function(){
 
   // ---------- montagem ----------
   function html(){
-    return '<div class="ctl"><button type="button" data-a="mute" aria-pressed="false">🔊 Som</button><button type="button" data-a="skip">Pular ›</button></div>'+
+    return '<div class="ctl"><button type="button" data-a="mute" aria-pressed="'+FX.isMuted()+'">'+(FX.isMuted()?'🔇 Sem som':'🔊 Som')+'</button><button type="button" data-a="skip">Pular ›</button></div>'+
     '<section class="sc" id="s-hotel"><div class="ph kb" style="background-image:url(img/cover.jpg)"></div><div class="rain"></div><div class="vig"></div><div class="type" aria-live="polite"></div></section>'+
     '<section class="sc" id="s-festa"><div class="ph kb" style="background-image:url(img/f1.jpg)"></div><div class="vig"></div><div class="type" aria-live="polite"></div></section>'+
     '<section class="sc" id="s-marina"><div class="ph" style="background-image:url(img/f1.jpg);filter:blur(10px) brightness(.3)"></div><div class="pol"><img src="img/marina.jpg" alt="Marina Toledo, de vestido verde, na festa"><span>Marina</span></div><div class="flash"></div><div class="vig"></div><div class="type" aria-live="polite"></div></section>'+
@@ -94,8 +69,8 @@ var Intro=(function(){
     root.addEventListener('click',function(e){
       var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
       if(a==='skip'||a==='end')close();
-      if(a==='mute'){muted=!muted;b.textContent=muted?'🔇 Sem som':'🔊 Som';b.setAttribute('aria-pressed',muted);if(master)master.gain.value=muted?0:.9;}
-      if(a==='start'){audio();if(ac&&ac.state==='suspended')ac.resume();$('.gate').classList.add('off');var id=++run;film(id).catch(function(){});}
+      if(a==='mute'){var mu=!FX.isMuted();FX.setMuted(mu);b.textContent=mu?'🔇 Sem som':'🔊 Som';b.setAttribute('aria-pressed',mu);}
+      if(a==='start'){audio();$('.gate').classList.add('off');var id=++run;film(id).catch(function(){});}
     });
     document.addEventListener('keydown',key);
     $('.fold').focus({preventScroll:true});

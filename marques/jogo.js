@@ -30,7 +30,8 @@ function give(ids){const novos=[];ids=ids.slice();
 function logEntry(t,txt,itens,c=clock()){G.log.push({day:G.day,clock:c,t,txt,itens});}
 
 /* ---------- dias ---------- */
-function startDay(n){G.day=n;G.hours=n===1?9:n===5&&G.night?8:10;G.fichas+=3;const ev=DAY_START[n]();const nv=give(ev.give);logEntry(DIAS[n],ev.txt,nv);save();render();}
+function startDay(n){const from=G.day;G.day=n;G.hours=n===1?9:n===5&&G.night?8:10;G.fichas+=3;const ev=DAY_START[n]();const nv=give(ev.give);logEntry(DIAS[n],ev.txt,nv);save();render();
+ if(window.FX)FX.dayTurn(from,n,DIAS[n]+' · '+clock()).then(()=>nv.length&&FX.envelope('Correspondência · '+DIAS[n],nv.map(label)));}
 function endDay(){
  if(G.end)return;
  if(G.day===5){if(confirm('Deixar dar 18h? O delegado arquiva o caso e o jogo termina.'))finish('E5');return;}
@@ -58,6 +59,7 @@ function noite(v){closeModal();if(v){G.night=1;const nv=give(['vigilia']);logEnt
 const avail=a=>!G.done[a.id]&&a.d<=G.day&&(!a.ate||G.day<=a.ate)&&(!a.req||a.req());
 function doAction(id){const a=ACTIONS.find(x=>x.id===id);if(!avail(a)||a.h>G.hours||G.end)return;
  const t0=clock();G.hours-=a.h;G.done[a.id]=G.day;if(a.fx)a.fx();const nv=give(a.give);logEntry(a.t,a.txt,nv,t0);save();render();
+ if(window.FX){FX.hours(a.h);if(nv.length)FX.toast('📎 '+nv.length+(nv.length>1?' itens novos':' item novo')+' no Arquivo');}
 }
 function renderMesa(){
  const disp=ACTIONS.filter(avail),grp={};disp.forEach(a=>(grp[a.g]=grp[a.g]||[]).push(a));
@@ -77,11 +79,12 @@ function renderMesa(){
 function renderHud(){
  $('hud').innerHTML=[1,2,3,4,5].map(d=>`<span class="day ${d<G.day?'past':d===G.day?'now':''}">${['SEG','TER','QUA','QUI','SEX'][d-1]}<b>${16+d}/09</b></span>`).join('')+
  `<span class="clock">${clock()}</span><span class="hrs">${G.hours}h até as 18h · ${G.fichas} ficha(s) de pergunta · cliente: ${G.client==='otavio'?'Otávio Lacerda':'Helena Saad'}</span>`;
- document.querySelector('#tabs [data-v=cofre]').classList.toggle('dis',!has('autoriz'));}
+ document.querySelector('#tabs [data-v=cofre]').classList.toggle('dis',!has('autoriz'));
+ const un=Object.keys(G.items).filter(k=>!G.read[k]).length,ab=document.querySelector('#tabs [data-v=arquivo]');if(un)ab.dataset.badge=un;else delete ab.dataset.badge;}
 
 /* ---------- arquivo ---------- */
 let current=null;
-function openItem(id){if(PH[id]){openPhoto(id);G.read[id]=1;save();return;}current=id;G.read[id]=1;save();go('arquivo');}
+function openItem(id){if(PH[id]){openPhoto(id);G.read[id]=1;save();renderHud();return;}current=id;G.read[id]=1;save();renderHud();go('arquivo');}
 function renderArquivo(){
  let h='';for(let d=0;d<=5;d++){const ids=Object.keys(G.items).filter(k=>G.items[k]===d);if(!ids.length)continue;
   h+=`<div class="stage-h">${DIAS[d]||'Início'}</div>`+ids.map(id=>`<button class="docbtn ${current===id?'active':''} ${G.read[id]?'read':''}" onclick="openItem('${id}')">${label(id)}${D.find(x=>x.id===id)?`<small>${D.find(x=>x.id===id).sub}</small>`:''}</button>`).join('');}
@@ -89,7 +92,7 @@ function renderArquivo(){
  const d=current&&D.find(x=>x.id===current);
  $('docview').innerHTML=d?d.html:`<div class="paper typed"><h2>Arquivo</h2><p>Tudo o que vocês coletaram fica aqui. Documentos lidos ficam marcados com ✓. Fotos abrem ampliadas, com o verso.</p><p>Dica: abram a aba 📱 Celular para ler os documentos no celular enquanto a tela principal fica nas decisões.</p></div>`;
  if(current==='planta1946')$('planta1946svg').innerHTML=planta1946();}
-function openPhoto(k){const p=PH[k];$('modalInner').className='inner';$('modalInner').innerHTML=`<div><img src="img/${k}.jpg"></div><div class="back">${p.back}<div class="tech">${p.tech}</div></div>`;delete $('modal').dataset.lock;$('modal').querySelector('.close').style.display='';$('modal').classList.add('open');}
+function openPhoto(k){const p=PH[k];if(window.FX&&FX.dvr(k,p))return;$('modalInner').className='inner';$('modalInner').innerHTML=`<div><img src="img/${k}.jpg"></div><div class="back">${p.back}<div class="tech">${p.tech}</div></div>`;delete $('modal').dataset.lock;$('modal').querySelector('.close').style.display='';$('modal').classList.add('open');}
 
 /* ---------- pessoas ---------- */
 $('pessoas').innerHTML=CASE+`<h2 class="secth">A desaparecida</h2><div class="grid c2">`+VICTIMS.map(v=>`<div class="card victim"><img class="portrait" src="img/${v.id}.jpg" alt="${v.name}"><div class="role">${v.n} · ${v.role}</div><h4>${v.name}</h4><div class="small" style="color:#6b6352">${v.age} anos</div><p>${v.desc}</p><div class="facts">${v.when}</div></div>`).join('')+`</div><h2 class="secth">Envolvidos</h2><div class="grid c2">`+CHARS.map(c=>`<div class="card"><img class="portrait" src="img/${c.id}.jpg" alt="${c.name}"><div class="role">${c.role}</div><h4>${c.name}</h4><div class="small" style="color:#6b6352">${c.age} anos</div><p>${c.desc}</p><div class="facts">${c.facts}</div></div>`).join('')+`</div><h2 class="secth">Outras pessoas</h2><div class="grid c3">`+WIT.map(w=>`<div class="card"><h4 style="font-size:17px">${w[1]}</h4><p style="font-size:14px">${w[2]}</p></div>`).join('')+`</div>`;
@@ -114,11 +117,12 @@ function ask(p,i){if(G.fichas<1)return;G.fichas--;G.asked[p+'-'+i]=1;const q=TOO
 function renderDeducoes(){
  let h=`<h2>Deduções</h2><p>Quando vocês juntam as peças certas, uma pergunta aparece aqui. Acertar vale pontos; cada erro custa um pouco.</p>`;
  const vis=DEDUCOES.filter(d=>G.ded[d.id]==='ok'||d.req());
- vis.forEach(d=>{const st=G.ded[d.id];h+=`<div class="ded"><h4>${d.q}</h4>`+(st==='ok'?`<div class="okt">✔ ${d.o[d.a]}<br><br>${d.ok}</div>`:`<select id="dd-${d.id}"><option value="">— escolham —</option>${d.o.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select><button class="btn" onclick="deduzir('${d.id}')">Concluir</button> <span class="feedback bad" id="df-${d.id}">${st?`Erros: ${st}`:''}</span>`)+`</div>`;});
+ vis.forEach(d=>{const st=G.ded[d.id];h+=`<div class="ded" data-d="${d.id}"><h4>${d.q}</h4>`+(st==='ok'?`<div class="okt">✔ ${d.o[d.a]}<br><br>${d.ok}</div>`:`<select id="dd-${d.id}"><option value="">— escolham —</option>${d.o.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select><button class="btn" onclick="deduzir('${d.id}')">Concluir</button> <span class="feedback bad" id="df-${d.id}">${st?`Erros: ${st}`:''}</span>`)+`</div>`;});
  const falta=DEDUCOES.length-vis.length;if(falta)h+=`<p class="small">🔒 ${falta} dedução(ões) ainda escondida(s). Continuem investigando.</p>`;
  $('deducoes').innerHTML=h;}
 function deduzir(id){const d=DEDUCOES.find(x=>x.id===id),v=$('dd-'+id).value;if(v==='')return;
- if(+v===d.a)G.ded[id]='ok';else G.ded[id]=(G.ded[id]||0)+1;save();renderDeducoes();}
+ const ok=+v===d.a;if(ok)G.ded[id]='ok';else G.ded[id]=(G.ded[id]||0)+1;save();renderDeducoes();
+ if(window.FX){if(ok){FX.sfx.good();document.querySelector('.ded[data-d="'+id+'"]').classList.add('okstamp');}else FX.sfx.buzz();}}
 
 /* ---------- cofre ---------- */
 let CODE='';
@@ -130,12 +134,12 @@ function renderCofre(){const el=$('cofre');
  <div class="small" style="text-align:center;margin-top:8px;color:#9d9580">Digitem 4 dígitos e apertem #. C apaga. Não gasta horas.</div></div>
  <div class="paper telex" style="max-width:520px"><div class="meta" style="font-family:'IBM Plex Mono'">MEMÓRIA DE AUDITORIA DO COFRE</div><pre style="font-family:'IBM Plex Mono';font-size:13px;white-space:pre-wrap">${G.cofreLog.length?G.cofreLog.join('\n'):'(nenhuma tentativa desde 15/09 15:31, CÓDIGO DEFINIDO PELO HÓSPEDE)'}</pre>
  ${G.cofre?`<p style="font-family:'Source Serif 4'">Dentro do cofre havia um pen drive. Destino escolhido: <b>${(PEN_OPCOES.find(o=>o[0]===G.pen)||['','ainda não decidido'])[1]}</b>.</p>${G.pen?'':'<button class="btn" onclick="penModal()">Decidir o que fazer com ele</button>'}`:''}</div>`;}
-function key(k){if(G.cofre)return;
+function key(k){if(G.cofre)return;if(window.FX)FX.sfx.beep();
  if(k==='C')CODE='';
  else if(k==='#'){if(CODE.length<4){CODE='';renderCofre();return;}
   const stamp=DIAS[G.day].split(',')[0].slice(0,3).toUpperCase()+' '+clock();
-  if(CODE===COFRE.code){G.cofre=1;G.cofreLog.push(`${stamp}  ****  ABERTO`);CODE='';const nv=give(PEN_DOCS);logEntry('O cofre da 704 abriu','O visor pisca em azul e a porta do cofre se solta com um estalo. Lá dentro, sozinho, um pen drive de 1 GB. Helena segura o braço de vocês com força. Vocês leem os arquivos ali mesmo, no notebook, sentados na cama em que Marina não dormiu.',nv);save();render();penModal();return;}
-  G.cofreLog.push(`${stamp}  ${CODE}  ERRO`);save();CODE='';renderCofre();$('safedisp').textContent='ERRO';$('safedisp').classList.add('bad');return;}
+  if(CODE===COFRE.code){G.cofre=1;G.cofreLog.push(`${stamp}  ****  ABERTO`);CODE='';const nv=give(PEN_DOCS);logEntry('O cofre da 704 abriu','O visor pisca em azul e a porta do cofre se solta com um estalo. Lá dentro, sozinho, um pen drive de 1 GB. Helena segura o braço de vocês com força. Vocês leem os arquivos ali mesmo, no notebook, sentados na cama em que Marina não dormiu.',nv);save();render();renderCofre();if(window.FX)FX.safeOpen($('cofre')).then(penModal);else penModal();return;}
+  G.cofreLog.push(`${stamp}  ${CODE}  ERRO`);save();CODE='';renderCofre();$('safedisp').textContent='ERRO';$('safedisp').classList.add('bad');if(window.FX)FX.safeErr($('cofre'));return;}
  else if(CODE.length<4)CODE+=k;
  renderCofre();}
 function penModal(){modal(`<div class="card2"><h2>O pen drive</h2><p>Uma planilha de pagamentos, um laudo com uma assinatura que Marina diz não ser dela e uma carta para Débora. ${has('pagto')?'O cliente pediu, por e-mail, que qualquer conteúdo do cofre fosse levado direto a ele, sem cópias.':''}</p><p>Leiam os arquivos antes de decidir, se quiserem (eles já estão no Arquivo). O que vocês fazem com o pen drive?</p>${PEN_OPCOES.map(o=>`<button class="opt" onclick="pen('${o[0]}')">${o[1]}<small>${o[2]}</small></button>`).join('')}<p><button class="btn ghost" style="color:#23201b" onclick="closeModal()">Decidir depois</button></p></div>`);}
@@ -174,7 +178,10 @@ function callForm(){const sel=(k,o)=>`<select id="cq-${k}"><option value="">— 
  <p style="margin-top:18px"><button class="btn" onclick="ligar()">Ligar</button> <button class="btn ghost" style="color:#23201b" onclick="closeModal()">Ainda não</button></p><div id="cq-fb" class="feedback bad"></div></div>`);}
 function ligar(){const v=k=>$('cq-'+k).value,quem=v('quem'),onde=v('onde');
  if(!quem||!onde){$('cq-fb').textContent='O delegado quer pelo menos quem e onde.';return;}
- G.hours=Math.max(0,G.hours-1);G.call={quem,onde,cumplice:v('cumplice'),como:v('como')};
+ const c={quem,onde,cumplice:v('cumplice'),como:v('como')};closeModal();
+ (window.FX?FX.ring('Delegado Ramos'):Promise.resolve()).then(()=>atende(c));}
+function atende(c){const {quem,onde}=c;
+ G.hours=Math.max(0,G.hours-1);G.call=c;
  const strike=txt=>{G.strikes++;logEntry('Ligação para o delegado',txt+(G.strikes>=3?' Depois disso, ele avisa à secretária que não atende mais vocês.':''),[]);save();closeModal();render();go('mesa');};
  if(onde==='fuga'||quem==='ninguem')return finish('E5');
  if(onde==='casaforte'){if(!provaLugar())return strike('"Uma casa-forte de banco, no porão de um hotel cinco estrelas. Vocês têm alguma coisa além de imaginação?" O delegado ouve mais um minuto e desliga. Ele precisa de algo concreto que ponha Marina, ou alguém cuidando dela, naquele subsolo.');
@@ -186,7 +193,7 @@ function ligar(){const v=k=>$('cq-'+k).value,quem=v('quem'),onde=v('onde');
  return strike(onde==='708'?'Dois investigadores batem no 708. O coronel abre de pijama, revólver na cintura, e os deixa revistar tudo, xingando. Nada. O delegado liga de volta só para dizer que vocês o fizeram passar vergonha.':'"Levada de carro? Que carro? Que placa? Para onde?" Sem nada disso, o delegado não tem o que fazer.');}
 
 /* ---------- final ---------- */
-function finish(e){G.end=e;G.endDay=G.day;G.endClock=clock();logEntry('Fim do caso',FINAIS[e].t,[]);save();render();showEnd();}
+function finish(e){G.end=e;G.endDay=G.day;G.endClock=clock();logEntry('Fim do caso',FINAIS[e].t,[]);save();render();(window.FX?FX.stamp('CASO ENCERRADO',FINAIS[e].t):Promise.resolve()).then(showEnd);}
 function pontos(){const r=[];let p=0;const add=(t,n)=>{if(n){r.push([t,n]);p+=n;}};
  const ok=Object.values(G.ded).filter(x=>x==='ok').length,err=Object.values(G.ded).reduce((s,x)=>s+(x==='ok'?0:x),0);
  add(`Deduções certas (${ok})`,ok*10);add(`Erros nas deduções (${err})`,-err*3);
