@@ -1,0 +1,68 @@
+/* Texturas realistas: mesa, papel, pastas, carimbos, anotações. Só CSS + SVG inline (feTurbulence), sem imagens extras. */
+:root{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .1 .8 0 0 0 -.33'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --mottle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='f' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .15 1 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='450'%3E%3Cfilter id='a' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0018 .055' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .03 0 0 0 0 .01 1.8 0 0 0 -.62'/%3E%3C/filter%3E%3Cfilter id='b' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .36 0 0 0 0 .2 0 1.4 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23301e12'/%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
+  --inkmask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4.5 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --clip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 64'%3E%3Cpath d='M8 18v34a5 5 0 0 0 10 0V10a8 8 0 0 0-16 0v40' fill='none' stroke='%236f757b' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M8 18v34a5 5 0 0 0 10 0V10a8 8 0 0 0-16 0v40' fill='none' stroke='%23eef1f3' stroke-width='.9' stroke-linecap='round' transform='translate(-.6 -.4)'/%3E%3C/svg%3E");
+  --paper-shadow:0 1px 1px rgba(0,0,0,.35),0 3px 6px rgba(0,0,0,.25),0 22px 38px -10px rgba(0,0,0,.7);
+  --paper-age:inset 0 0 70px rgba(130,90,30,.28),inset 0 0 6px rgba(110,80,30,.35);
+}
+
+/* Mesa de madeira escura com vinheta de luminária */
+body{background:radial-gradient(ellipse 80% 70% at 50% 25%,rgba(255,200,120,.07),transparent 60%),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65)),var(--wood) 0 0/900px 450px,#2a1a10;background-attachment:fixed}
+
+/* Papel: fibra + manchas de tempo + bordas amareladas */
+.paper,.card,.entry,.mapwrap,.qa,.modal .card2,.modal .back,.hint .h,.fx-toast,.fx-sheet,.fx-paper,.polaroid,.ded .okt{background-image:var(--grain),var(--mottle);background-size:240px,700px}
+.paper,.card,.entry,.mapwrap,.modal .card2{box-shadow:var(--paper-shadow),var(--paper-age)}
+.paper{transform:rotate(-.3deg)}
+.card:nth-child(odd),.entry:nth-child(odd){transform:rotate(.35deg)}
+.card:nth-child(even),.entry:nth-child(even){transform:rotate(-.3deg)}
+.paper.old{background-image:var(--grain),var(--mottle),var(--mottle);background-size:240px,700px,430px;box-shadow:var(--paper-shadow),inset 0 0 90px rgba(120,75,20,.45)}
+
+/* Clipe de papel nos documentos datilografados e nas fichas */
+.paper.typed::before,.card::before{content:"";position:absolute;top:-16px;left:44px;width:20px;height:56px;background:var(--clip) center/contain no-repeat;transform:rotate(-7deg);filter:drop-shadow(1px 2px 1px rgba(0,0,0,.4));z-index:2;pointer-events:none}
+.card::before{left:auto;right:62px;transform:rotate(9deg)}
+
+/* Marca de xícara de café */
+.paper.telex::after,.paper.old::after,.paper.notes::after{content:"";position:absolute;right:6%;bottom:18px;width:130px;height:126px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 48% 52%,transparent 54%,rgba(115,65,20,.26) 57%,rgba(115,65,20,.1) 61%,transparent 65%),radial-gradient(circle at 54% 47%,transparent 58%,rgba(115,65,20,.12) 61%,transparent 64%);-webkit-mask-image:var(--inkmask);mask-image:var(--inkmask);transform:rotate(-20deg)}
+
+/* Formulário contínuo do telex: furos de tracionamento nas laterais */
+.paper.telex{padding-left:46px;padding-right:46px;background-image:radial-gradient(circle at 15px 50%,#1b130c 4px,rgba(0,0,0,.25) 5px,transparent 6px),radial-gradient(circle at calc(100% - 15px) 50%,#1b130c 4px,rgba(0,0,0,.25) 5px,transparent 6px),linear-gradient(90deg,transparent 29px,rgba(0,0,0,.12) 29px 30px,transparent 30px calc(100% - 30px),rgba(0,0,0,.12) calc(100% - 30px) calc(100% - 29px),transparent 0),var(--grain),var(--mottle);background-size:100% 22px,100% 22px,auto,240px,700px;background-repeat:repeat-y,repeat-y,no-repeat,repeat,repeat}
+
+/* Folha de caderno: pauta azul, margem vermelha e furos */
+.paper.hand{padding-left:74px;background-image:radial-gradient(circle at 22px 50%,#1b130c 7px,rgba(0,0,0,.2) 8px,transparent 9px),linear-gradient(90deg,transparent 56px,rgba(205,70,70,.55) 56px 58px,transparent 58px),var(--grain),repeating-linear-gradient(#f7f1dc 0 33px,#bccde0 33px 34px);background-size:100% 160px,auto,240px,auto;background-repeat:repeat-y,no-repeat,repeat,repeat}
+
+/* Tinta: caneta azul com leve sangramento, carimbo com falhas */
+.margin-note,.sig{color:#1b3a86;text-shadow:0 0 .6px rgba(27,58,134,.7),.3px .3px 0 rgba(27,58,134,.25)}
+.stamp,.ded.okstamp::after,.fx-st{-webkit-mask-image:var(--inkmask);mask-image:var(--inkmask);mix-blend-mode:multiply;border-radius:3px}
+.fx-st{mix-blend-mode:normal}
+
+/* Fotos impressas e polaroides com fita adesiva */
+.portrait{border-color:#fbf8ee;transform:rotate(2.5deg);box-shadow:0 2px 3px rgba(0,0,0,.35),0 8px 14px -4px rgba(0,0,0,.4)}
+.polaroid{position:relative;box-shadow:0 2px 3px rgba(0,0,0,.4),0 18px 30px -8px rgba(0,0,0,.75)}
+.polaroid::before{content:"";position:absolute;top:-13px;left:50%;width:96px;height:28px;margin-left:-48px;background:rgba(238,228,196,.62) var(--grain);transform:rotate(-4deg);box-shadow:0 1px 2px rgba(0,0,0,.2);z-index:2;clip-path:polygon(2% 0,98% 4%,100% 30%,97% 60%,100% 100%,3% 96%,0 70%,3% 40%)}
+.polaroid.cftv::before{background-color:rgba(220,220,210,.5)}
+.inlinepic{border-color:#fbf8ee;transform:rotate(-1deg);box-shadow:0 2px 3px rgba(0,0,0,.35),0 12px 20px -6px rgba(0,0,0,.5)}
+
+/* Lista de documentos como pasta de papel pardo */
+.doclist{background:#c4a066 var(--grain);background-image:var(--grain),var(--mottle),linear-gradient(#cfac72,#b8925a);background-size:240px,700px,auto;border:0;border-radius:3px 10px 4px 4px;box-shadow:var(--paper-shadow),inset 0 0 0 1px rgba(90,60,20,.35),inset 0 0 40px rgba(90,55,15,.35)}
+.doclist .stage-h{color:#6e1518}
+.doclist .grp{color:#5e4a2c}
+.doclist .docbtn{color:#2a2117}
+.doclist .docbtn small{color:#5e4d33}
+.doclist .docbtn:hover{background:rgba(255,248,225,.3)}
+.doclist .docbtn.active{background:rgba(255,248,225,.6);border-left-color:#8f1d21;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.doclist .docbtn.read::after{color:#2f6b3a}
+.doclist .locked{border-color:rgba(60,40,15,.5);color:#3d3122}
+.doclist .locked .lockt{color:#23201b}
+.doclist .feedback.bad{color:#8f1d21}
+.doclist .btn.ghost{color:#2a2117;border-color:#6b5a3a}
+
+/* Envelope de papel pardo */
+.fx-back,.fx-front,.fx-flap{background-image:var(--grain),var(--mottle),linear-gradient(160deg,#caa765,#b8914f)}
+
+/* Bloco de anotações pautado */
+.notes textarea{line-height:30px;padding:4px 12px 4px 62px;border-color:#c9b98f;background-color:#fbf6e4;background-image:linear-gradient(90deg,transparent 48px,rgba(205,70,70,.55) 48px 50px,transparent 50px),repeating-linear-gradient(transparent 0 29px,#bccde0 29px 30px),var(--grain);background-attachment:local;box-shadow:inset 0 1px 4px rgba(0,0,0,.12)}
+
+@media(max-width:860px){.paper,.card,.entry{transform:none}.paper.telex{padding-left:38px;padding-right:38px}.paper.hand{padding-left:64px}}
