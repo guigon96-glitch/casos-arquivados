@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1b1a">
+<title>Caso 4 · Fora do Ar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Kalam&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="fx.css">
+<link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="../ui.css">
+</head>
+<body>
+<div style="position:relative"><a href="../" style="position:absolute;top:14px;left:16px;font-family:'Special Elite',monospace;font-size:13px;color:#e7e1d0;text-decoration:none;background:rgba(0,0,0,.45);padding:6px 10px;border:1px solid rgba(255,255,255,.3);border-radius:3px;z-index:30">← Todos os casos</a></div>
+<header class="top">
+  <div class="kicker"><i class="recdot"></i>Inquérito 0611/2000 · TV Capibaribe, canal 32 · Recife · Junho de 2000</div>
+  <h1 class="title">Fora do Ar</h1>
+  <p class="subtitle">Na véspera de São João, a repórter mais premiada da emissora aparece morta ao pé da escada da laje. A emissora diz que foi acidente. Vocês têm quatro dias para provar o contrário.</p>
+  <div class="hbtns"><button class="btn ghost" onclick="Intro.play()">▶ Abertura</button><button class="btn" onclick="go('arquivo')">Abrir o arquivo →</button></div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-v="regras" class="active">Como jogar</button>
+  <button data-v="caso">O caso</button>
+  <button data-v="vitima">A vítima</button>
+  <button data-v="suspeitos">Suspeitos</button>
+  <button data-v="mapa">Planta do prédio</button>
+  <button data-v="arquivo">Arquivo</button>
+  <button data-v="fotos">Fotos</button>
+  <button data-v="fitas">📼 Fitas</button>
+  <button data-v="maleta">🔐 Maleta</button>
+  <button data-v="invest">🔎 Investigação</button>
+  <button data-v="notas">Anotações</button>
+  <button data-v="dicas">Dicas</button>
+  <button data-v="acusacao">Relatório final</button>
+</nav>
+<div id="countdown"></div>
+<main>
+<section class="view active" id="v-regras"><div class="prose" id="regras"></div></section>
+<section class="view" id="v-caso"><div id="caso"></div></section>
+<section class="view" id="v-vitima"><div id="victims"></div></section>
+<section class="view" id="v-suspeitos"><h2 class="secth">Suspeitos</h2><div class="grid c2" id="chars"></div><h2 class="secth">Outras pessoas</h2><div class="grid c3" id="witness"></div></section>
+<section class="view" id="v-mapa"><div id="maps"></div></section>
+<section class="view" id="v-arquivo"><div class="archive"><aside class="doclist" id="doclist"></aside><div id="docview"></div></div></section>
+<section class="view" id="v-fotos"><p class="small" style="text-align:center">Toquem numa foto para ampliar e ler o verso. Fotos novas chegam com cada envelope.</p><div id="photos"></div></section>
+<section class="view" id="v-fitas"><div id="fitas"></div></section>
+<section class="view" id="v-maleta"><div id="maleta"></div></section>
+<section class="view" id="v-invest"><div id="invest"></div></section>
+<section class="view" id="v-notas"><div class="paper notes"><h2>Caderno da equipe</h2><p class="small">Fica salvo neste navegador.</p><div id="notefields"></div>
+<label>Teorias e perguntas</label><textarea class="big" data-note="teorias"></textarea></div></section>
+<section class="view" id="v-dicas"><div class="prose"><h2>Dicas</h2><p>Abram uma por vez. A terceira de cada grupo é quase a resposta.</p><div id="hints"></div></div></section>
+<section class="view" id="v-acusacao"><div class="paper accuse relat-final" id="accuse"></div><div id="solution" class="prose"></div></section>
+</main>
+<footer>Caso fictício. A TV Capibaribe, a Hidrocampo, o programa da seca, o banco, a operadora, as pessoas e o endereço da emissora foram inventados para este jogo. Pátio de São Pedro, Cais de Santa Rita, Casa Forte, Boa Viagem, Graças, Arcoverde, Caruaru, Sertânia e Limoeiro são lugares reais, citados só como cenário.</footer>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><div class="inner" id="modalInner"></div></div>
+<script src="data_core.js"></script>
+<script src="docs1.js"></script>
+<script src="docs2.js"></script>
+<script src="docs3.js"></script>
+<script src="docs4.js"></script>
+<script src="cripto.js"></script>
+<script src="segredo.js"></script>
+<script src="fx.js"></script>
+<script src="fitas.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+<script src="tools_cfg.js"></script>
+<script src="tools.js"></script>
+<script src="intro.js"></script>
+<script src="../ui.js"></script>
+</body>
+</html>

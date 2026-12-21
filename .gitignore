@@ -2,3 +2,5 @@ graphify-out/
 CLAUDE.md
 .claude/*
 !.claude/agents/
+producao/
+ferramentas/

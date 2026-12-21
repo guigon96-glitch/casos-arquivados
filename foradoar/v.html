@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1b1a">
+<meta name="robots" content="noindex">
+<title>Fita · Fora do Ar</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500&family=IBM+Plex+Mono&family=Oswald:wght@500&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fx.css">
+<style>
+:root{--sodio:#e08a2e;--rec:#d3261f;--paper:#f1ead8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#21504d,#0c1b1a 70%) fixed;color:#e6e2d3;font-family:"Special Elite",monospace}
+main{max-width:800px;margin:0 auto;padding:16px 12px calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:"VT323",monospace;color:var(--sodio);font-size:17px;letter-spacing:.1em;margin-bottom:10px}
+.top a{color:#e6e2d3;font-family:"Special Elite";font-size:13px;text-decoration:none;border:1px solid #33605c;padding:6px 10px;border-radius:3px}
+.recdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec);margin-right:6px;animation:recblink 1.2s steps(1) infinite}
+@keyframes recblink{50%{opacity:.15}}
+h1{font-family:"Oswald";font-weight:500;font-size:24px;letter-spacing:.04em;margin:4px 0 2px}
+.leg{color:#9fb6b2;font-size:13px;margin:0 0 14px}
+.box{background:#102624;border:1px solid #2a4644;border-radius:6px;padding:18px;text-align:center}
+.box input{width:170px;padding:10px;font-family:"VT323";font-size:28px;letter-spacing:.35em;text-align:center;background:var(--paper);border:1px solid #8b8066}
+.btn{background:var(--rec);color:#fff;border:0;padding:11px 18px;border-radius:3px;cursor:pointer;font-family:"Special Elite";font-size:15px;min-height:44px}
+.fb{color:#f0a08f;font-style:italic;min-height:1.3em;margin-top:8px}
+.small{font-size:12.5px;color:#8fa9a4}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+@keyframes cai{from{opacity:0;transform:translateY(-20px)}}
+@media(prefers-reduced-motion:reduce){.recdot{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span><i class="recdot"></i>INQ. 0611/2000 · FITAS</span><a href="./">Abrir o caso</a></div>
+<div id="app"></div>
+<p class="small" style="text-align:center;margin-top:18px">Fora do Ar · Casos Arquivados. Caso fictício.</p>
+</main>
+<script src="cripto.js"></script>
+<script src="seg_maleta.js"></script>
+<script src="fx.js"></script>
+<script src="fitas.js"></script>
+<script>
+(function(){
+  var app=document.getElementById('app'),q=new URLSearchParams(location.search),id=Fita.codigo(q.get('id')||'');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function pedeCodigo(){
+    app.innerHTML='<div class="box"><h1>Qual fita?</h1><p class="leg">Digitem o código que está embaixo do QR (ex.: FDA-V1).</p><input id="c" placeholder="FDA-V1" style="letter-spacing:.1em;font-size:24px;width:200px"><p><button class="btn" id="ok">Assistir</button></p><div class="fb" id="fb"></div></div>';
+    function vai(){var c=Fita.codigo(document.getElementById('c').value);if(!c){document.getElementById('fb').textContent='Código não reconhecido. O formato é FDA-V1 a FDA-V6.';return;}location.search='?id='+c;}
+    document.getElementById('ok').onclick=vai;document.getElementById('c').onkeydown=function(e){if(e.key==='Enter')vai();};
+  }
+  function toca(){
+    var v=Fita.V[id];document.title=v.tit+' · Fora do Ar';
+    app.innerHTML='<h1>'+esc(v.tit)+'</h1><p class="leg">'+esc(v.leg)+' · documento '+v.doc.toUpperCase()+' · FDA-'+id.toUpperCase()+'</p><div id="slot"></div>';
+    Fita.mount(document.getElementById('slot'),id);
+  }
+  // v6 está dentro da maleta: só toca se ela já foi aberta neste navegador, ou com o código digitado aqui
+  function maleta(){
+    app.innerHTML='<div class="box"><h1>🔐 Maleta do armário 14</h1><p class="leg">Já abriram a maleta? Digitem o código para assistir.</p><input id="m" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"><p><button class="btn" id="ok">Abrir o fecho</button></p><div class="fb" id="fb"></div><p class="small">Ainda não descobriram o código? Guardem este QR para depois: ele está no envelope lacrado da maleta.</p></div>';
+    function tenta(){
+      var c=document.getElementById('m').value.replace(/\D/g,''),fb=document.getElementById('fb');
+      if(c.length!==4){fb.textContent='São quatro dígitos.';return;}
+      var h=CR.h('maleta',c);
+      if(h===SEG.maleta){FX.sfx.unlock();Fita.patch(function(s){s.maleta=1;s.maletaLog=(s.maletaLog||[]).concat([new Date().toTimeString().slice(0,5)+'  '+c+'  ABRIU (celular)']);});toca();return;}
+      FX.sfx.buzz();fb.textContent=SEG.armadilhas[h]||'O fecho não cede.';
+    }
+    document.getElementById('ok').onclick=tenta;document.getElementById('m').onkeydown=function(e){if(e.key==='Enter')tenta();};
+  }
+  // a fita é de um envelope ainda não aberto neste navegador (ou o celular não tem o progresso): pergunta antes
+  function confere(){
+    var v=Fita.V[id],st=Fita.ld().stage||1;
+    if(v.st>st&&!confirm('Esta fita é do Envelope '+v.st+'. Já abriram?')){app.innerHTML='<div class="box"><h1>Guardem esta fita</h1><p class="leg">Ela é do Envelope '+v.st+'. Escaneiem de novo quando abrirem esse envelope.</p></div>';return;}
+    toca();
+  }
+  if(id==='site')location.replace('./');
+  else if(id==='cofre'){id='v6';if(Fita.ld().maleta)toca();else maleta();}
+  else if(!id)pedeCodigo();else if(Fita.V[id].maleta&&!Fita.ld().maleta)maleta();else confere();
+})();
+</script>
+</body>
+</html>

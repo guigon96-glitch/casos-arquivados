@@ -62,5 +62,27 @@
     "adicionado": "2026-11-19",
     "pdf": "marques/impressao.pdf",
     "kit": "marques/kit.pdf"
+  },
+  {
+    "slug": "foradoar",
+    "numero": 4,
+    "titulo": "Fora do Ar",
+    "local": "Recife, PE",
+    "ano": 2000,
+    "dificuldade": "Avançado",
+    "duracao": "4 a 5 horas",
+    "envelopes": 4,
+    "classificacao": "14+",
+    "tags": [
+      "emissora de TV",
+      "São João",
+      "fitas",
+      "álibi"
+    ],
+    "capa": "foradoar/img/cover.jpg",
+    "sinopse": "Na véspera de São João, a repórter mais premiada de uma emissora do Recife aparece morta ao pé da escada da laje, três dias antes de estrear uma série sobre poços que só existem no papel. A emissora diz que foi acidente. Vocês têm quatro dias.",
+    "pdf": "foradoar/impressao.pdf",
+    "adicionado": "2026-12-20",
+    "kit": "foradoar/kit.pdf"
   }
 ]
