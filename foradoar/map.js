@@ -22,9 +22,9 @@ var MAPA=(function(){
   };
   // informação de cada sala: [texto base, [estágio, texto, doc]...]
   var INFO={
-    portaria:['Balcão do porteiro, monitor e o videocassete time-lapse do CFTV (as duas câmeras gravam nele). Ramal 101. A câmera 1 pega o balcão e a porta da rua; não pega a escada.',[[1,'CFTV câmera 1: balcão vazio a partir de 23:34:05; Jorge sai às 23:44:10.','1-09'],[2,'Livro da portaria de Cícero.','2-08'],[4,'Laudo de vídeo: interrupção da gravação às 22:10:05.','4-01'],[4,'Cícero retifica o que aconteceu às 22h10.','4-07']]],
+    portaria:['Balcão do porteiro, monitor e o videocassete time-lapse do CFTV (as duas câmeras gravam nele). Ramal 101. A câmera 1 pega o balcão, a porta da rua e o pé da escada interna.',[[1,'CFTV câmera 1: balcão vazio a partir de 23:34:05; Jorge sai às 23:44:10.','1-09'],[2,'Livro da portaria de Cícero.','2-08'],[4,'Laudo de vídeo: interrupção da gravação às 22:10:05.','4-01'],[4,'Cícero retifica o que aconteceu às 22h10.','4-07']]],
     hall:['Hall de entrada. A escada interna sobe até o 3º andar.',[]],
-    escada0:['Escada interna: sobe até o 3º. Fora do campo da câmera 1.',[]],
+    escada0:['Escada interna: sobe até o 3º. A câmera 1 pega só o pé da escada.',[]],
     elev0:['Elevador pequeno, quebrado desde maio. Aviso colado na porta.',[]],
     vestiario:['Vestiário com armários dos funcionários.',[[3,'Armário 14, de Tereza: a maleta de alumínio.','3-02']]],
     gerador:['Gerador e manutenção. Ramal 102.',[]],
