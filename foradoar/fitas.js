@@ -51,13 +51,21 @@ var Fita=(function(){
     var P=el.querySelector('.vplayer'),vid=P.querySelector('video'),capa=P.querySelector('.capa'),pp=P.querySelector('.pp'),rw=P.querySelector('.rw'),parte=P.querySelector('.parte'),tr=P.querySelector('.vtr'),ts=P.querySelector('.ts'),ctr=P.querySelector('.ctr'),tc=P.querySelector('.tc');
     var i=0,falhou=false,tape=null,dur=v.clips.map(function(){return 8;});
     function antes(){var t=0;for(var k=0;k<i;k++)t+=dur[k];return t;}
-    function setClip(n){i=n;vid.src='vid/'+v.clips[n]+'.mp4';parte.textContent=v.clips.length>1?'trecho '+'AB'[n]+' de '+v.clips.length:'';}
+    // o Safari do iPhone só toca vídeo com pedidos parciais (HTTP 206), que o Cloudflare Workers não atende: baixa o clipe inteiro e toca da memória
+    var src=[],baixa=[];
+    function pega(n){var u='vid/'+v.clips[n]+'.mp4';return baixa[n]||(baixa[n]=fetch(u).then(function(q){if(!q.ok)throw 0;return q.blob();}).then(function(b){src[n]=URL.createObjectURL(b);}).catch(function(){src[n]=u;}));}
+    v.clips.forEach(function(_,n){pega(n);});
+    function toca(n){
+      i=n;parte.textContent=v.clips.length>1?'trecho '+'AB'[n]+' de '+v.clips.length:'';
+      function vai(){if(i!==n||!P.isConnected)return;vid.src=src[n];var pr=vid.play();if(pr&&pr.catch)pr.catch(function(e){if(!e)return;if(e.name==='NotSupportedError')falha();else if(e.name==='NotAllowedError'){pp.disabled=false;pp.textContent='▶';}});}
+      if(src[n])vai();else pega(n).then(vai);
+    }
     function falha(){if(falhou)return;falhou=true;marcaVisto(id);P.classList.add('erro');tr.hidden=false;pp.disabled=true;if(window.FX)FX.stop(tape,.2);}
     vid.addEventListener('error',falha);
     vid.addEventListener('loadedmetadata',function(){if(isFinite(vid.duration)&&vid.duration>0)dur[i]=vid.duration;});
     vid.addEventListener('play',function(){P.classList.add('rodando');pp.textContent='❚❚';pp.disabled=false;marcaVisto(id);if(window.FX&&!tape)tape=FX.loop('tape');});
     vid.addEventListener('pause',function(){P.classList.remove('rodando');pp.textContent='▶';if(window.FX){FX.stop(tape,.2);tape=null;}});
-    vid.addEventListener('ended',function(){if(i<v.clips.length-1){setClip(i+1);vid.play().catch(function(){});}else{P.classList.add('fim');pp.textContent='▶';}});
+    vid.addEventListener('ended',function(){if(i<v.clips.length-1){toca(i+1);}else{P.classList.add('fim');pp.textContent='▶';}});
     vid.addEventListener('timeupdate',function(){
       var d=dur[i],f=Math.min(1,vid.currentTime/d);
       if(ts){var a=seg(v.t0),b=seg(v.t1);ts.textContent=hms(a+(b-a)*f);}
@@ -67,11 +75,11 @@ var Fita=(function(){
     capa.onclick=function(){
       if(window.FX)FX.audio();
       P.classList.add('inserindo');sx('insert');
-      setClip(0);var pr=vid.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==='NotSupportedError')falha();});
+      toca(0);
       setTimeout(function(){P.classList.add('pronto');},window.FX&&FX.calm?0:950);
     };
-    pp.onclick=function(){sx('clack');if(P.classList.contains('fim')){P.classList.remove('fim');setClip(0);vid.play();return;}if(vid.paused)vid.play();else vid.pause();};
-    rw.onclick=function(){sx('clack');if(falhou)return;P.classList.remove('fim');P.classList.add('inserindo','pronto');setClip(0);vid.play().catch(function(){});};
+    pp.onclick=function(){sx('clack');if(P.classList.contains('fim')){P.classList.remove('fim');toca(0);return;}if(vid.paused)vid.play();else vid.pause();};
+    rw.onclick=function(){sx('clack');if(falhou)return;P.classList.remove('fim');P.classList.add('inserindo','pronto');toca(0);};
     P.querySelector('.trb').onclick=function(){tr.hidden=!tr.hidden;sx('paper');if(!tr.hidden)marcaVisto(id);};
     return P;
   }
